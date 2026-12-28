@@ -28,6 +28,8 @@ PROGRESS_END = "<!-- /postmortem-this:progress -->"
 MAX_PROGRESS_ROWS = 5
 MAX_PROGRESS_EVIDENCE = 90
 MAX_PROGRESS_DATES = 3
+MAX_INDEX_REPORTS = 10
+ARCHIVE_NAME = "lessons-archive.md"
 
 
 class UnreadableFile(Exception):
@@ -190,7 +192,20 @@ def wiki_paths(wiki_dir):
     }
 
 
-def lesson_lines(lessons, lang="en"):
+def archive_count(wiki_dir):
+    """How many retired lessons sit in lessons-archive.md next to lessons.md, if any.
+
+    Raises UnreadableFile when the archive exists but cannot be read, so a writer never
+    rebuilds the index from a half-read archive.
+    """
+    path = os.path.join(wiki_dir, ARCHIVE_NAME)
+    text = read_text(path)
+    if not text:
+        return 0
+    return len(re.findall(r"^##\s+L-\d{3}\b", text, re.M))
+
+
+def lesson_lines(lessons, lang="en", wiki_dir=None):
     active = [l for l in lessons if l.status == "active"]
     header = text_for(INDEX_TEXT, lang, "lessons", count=len(active))
     lines = [header, ""]
@@ -204,6 +219,10 @@ def lesson_lines(lessons, lang="en"):
         lines.append(line)
     if not active:
         lines.append(text_for(INDEX_TEXT, lang, "no_lessons"))
+    if wiki_dir:
+        retired = archive_count(wiki_dir)
+        if retired:
+            lines.append(text_for(INDEX_TEXT, lang, "archive", count=retired))
     return "\n".join(lines)
 
 
@@ -306,8 +325,14 @@ def report_lines(wiki_dir, lang="en"):
     lines = [text_for(INDEX_TEXT, lang, "reports"), ""]
     if not names:
         lines.append(text_for(INDEX_TEXT, lang, "no_reports"))
-    for name in names:
+        return "\n".join(lines)
+    shown = names[-MAX_INDEX_REPORTS:]
+    for name in shown:
         lines.append(f"- [{name[:-3]}](reports/{name})")
+    if len(names) > len(shown):
+        lines.append(
+            text_for(INDEX_TEXT, lang, "reports_more", shown=len(shown), total=len(names))
+        )
     return "\n".join(lines)
 
 
@@ -318,7 +343,7 @@ def render_index(lessons, wiki_dir, lang="en"):
         f"# {text_for(INDEX_TEXT, code, 'title')}\n\n"
         f"{intro}\n\n"
         f"{PROGRESS_START}\n{progress_lines(lessons, code)}\n{PROGRESS_END}\n\n"
-        f"{MARKER_START}\n{lesson_lines(lessons, code)}\n{MARKER_END}\n\n"
+        f"{MARKER_START}\n{lesson_lines(lessons, code, wiki_dir)}\n{MARKER_END}\n\n"
         f"{REPORTS_START}\n{report_lines(wiki_dir, code)}\n{REPORTS_END}\n"
     )
     return body
@@ -338,7 +363,7 @@ def prepare_index(wiki_dir, lessons, lang="en"):
     if MARKER_START not in existing or MARKER_END not in existing:
         return None
     code = normalize_lang(lang)
-    lesson_block = f"{MARKER_START}\n{lesson_lines(lessons, code)}\n{MARKER_END}"
+    lesson_block = f"{MARKER_START}\n{lesson_lines(lessons, code, wiki_dir)}\n{MARKER_END}"
     new = re.sub(
         re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END),
         lambda _: lesson_block,

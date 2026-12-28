@@ -9,10 +9,13 @@ The wiki path and its language are stored once in `~/.postmortem-this/config.jso
 Inside the wiki folder:
 
 ```
-index.md     short enough to always read first: active lessons, saved reports
-lessons.md   the rules, with fixed field keys
-reports/     saved reports, only those the user chose to put in the wiki
+index.md            short enough to always read first: active lessons, newest 10 saved reports
+lessons.md          the rules, with fixed field keys
+lessons-archive.md  retired lessons that no longer fit, kept and searchable (only when needed)
+reports/            saved reports, only those the user chose to put in the wiki
 ```
+
+The index lists the newest 10 reports by name and, when there are more, one line saying how many are shown out of the total and that the rest are in `reports/`.
 
 ## At the start of a task
 
@@ -88,6 +91,7 @@ Written by postmortem-this ... Field names are fixed keys ... (header in the wik
 - **when**: the class of task where the rule applies, so a later agent can tell match from no match. This is the field the start moment matches on.
 - **evidence**: a pointer to where the rule was earned: date, session or eval, and a command, file or result. Never the secret or personal detail itself.
 - **date**: the day the rule was written or last confirmed, `YYYY-MM-DD`.
+- **confirmed** (optional, repeatable): `YYYY-MM-DD, <evidence>` that the same rule was met again in another session. Written only through `lessons.py confirm`, which also updates `date`; it adds no second copy of the rule.
 - **status**: `active` or `retired`. `read` and the index show active rules only.
 - **applied** (optional, repeatable): `YYYY-MM-DD, <evidence>` that the rule was followed in a later task. Written only through `lessons.py applied`. Repeat it when the same situation came back and the rule held; the evidence must say so.
 - **returned** (optional, repeatable): `YYYY-MM-DD, <evidence>` that the fault behind the rule came back. Written only through `lessons.py returned`. The returned fault moves to the top of the index and asks for a sharper rule.
@@ -144,11 +148,15 @@ The wiki crosses projects, so a lesson goes to every project on this computer:
 ## Caps and commands
 
 - 25 active lessons and 12,000 bytes in `lessons.md`, enforced by `scripts/lessons.py`.
-- Over the cap: `merge` two rules that say almost the same thing, or `retire` the weakest with a reason. When the file is full, the script removes the oldest retired rules first and says which ones. The script never raises the cap, and neither do you.
+- Nothing is lost at the cap. When `lessons.md` would pass 12,000 bytes, the oldest retired rules move to `lessons-archive.md` in the same wiki folder, with their id, fields and retirement reason intact; the index names the archive and how many retired lessons it holds. A wiki without an archive works as before, and the archive file is created only when the cap moves a rule out.
+- A refused `add` at the cap says what to do: `retire` the weakest with a reason (it moves to the archive, keeps its number and stays searchable), `merge` two rules that say almost the same thing, or `confirm` a rule that already exists.
+- A new lesson is numbered above `lessons.md` and `lessons-archive.md` together, read under the same lock as the write, so a number is never handed out twice. An id in the archive is never reused.
+- The script never raises the cap, and neither do you.
 
 ```
 python3 scripts/lessons.py read
 python3 scripts/lessons.py add --rule "Als X, dan Y" --when "..." --evidence "..."
+python3 scripts/lessons.py confirm L-001 --evidence "..."
 python3 scripts/lessons.py applied L-001 --evidence "..."
 python3 scripts/lessons.py returned L-001 --evidence "..."
 python3 scripts/lessons.py merge --from L-004 --into L-002 --evidence "..."
@@ -159,7 +167,7 @@ python3 scripts/wiki.py index
 python3 scripts/wiki.py report report.md --yes
 ```
 
-`merge --from L-004 --into L-002` folds L-004 into L-002 and drops L-004. `--into` equal to `--from` updates that rule in place. `retire` keeps the rule with `status: retired`, so the history stays readable. Every write updates the index next to `lessons.md` under the same lock.
+`merge --from L-004 --into L-002` folds L-004 into L-002 and writes L-004 to the archive as retired (`merged into L-002`) with its number. `--into` equal to `--from` updates that rule in place. `retire` keeps the rule with `status: retired`, so the history stays readable until the cap moves it to the archive. `confirm` records that the same rule was met again: it updates the date and appends a `confirmed` line instead of adding a copy. Every write updates the index next to `lessons.md` under the same lock.
 
 ## Old per-project lessons files (v0.1)
 
@@ -186,7 +194,7 @@ python3 scripts/wiki.py adopt-folder <projects-folder> --yes --replace-old  # re
 
 If `index.md`, `lessons.md` or a report exists but cannot be read, the scripts stop with exit 7 and change nothing. That covers an iCloud placeholder (a missing file with a `.name.icloud` sibling), a zero-byte file, a file that is not UTF-8, and a path that is a folder. Never treat such a file as empty and never overwrite it; report the path to the user.
 
-Two agents writing at the same time do not lose each other's lessons: each write takes an exclusive file lock, re-reads the file inside the lock, and replaces it atomically. The lock file itself lives under `~/.postmortem-this/locks` (named by a hash of the file it guards, override the folder with `POSTMORTEM_THIS_LOCK_DIR`), never in the wiki folder, so the user's notes show only `index.md`, `lessons.md` and `reports/`. A `lessons.md.lock` left in an older wiki folder can be deleted.
+Two agents writing at the same time do not lose each other's lessons: each write takes an exclusive file lock, re-reads the file inside the lock, and replaces it atomically. The lock file itself lives under `~/.postmortem-this/locks` (named by a hash of the file it guards, override the folder with `POSTMORTEM_THIS_LOCK_DIR`), never in the wiki folder, so the user's notes show only `index.md`, `lessons.md`, `lessons-archive.md` (once the cap moves a retired rule out) and `reports/`. A `lessons.md.lock` left in an older wiki folder can be deleted.
 
 ## Rules for a lesson
 

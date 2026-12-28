@@ -43,7 +43,7 @@ When no location is configured (exit 7), set it up once, in the conversation lan
 3. **Check it** with `python3 scripts/check_report.py <file>` and fix until it exits 0. The check enforces the six parts in one language, an evidence label on every claim in part 2, the three-rule limit, the rule form, the word limit, and the absence of secrets.
 4. **Save the rules** from part 6, one call per line, in the conversation language:
    `python3 scripts/lessons.py add --rule "Als X, dan Y" --when "..." --evidence "..."`.
-   The script enforces the form, refuses secrets and phrases copied from the conversation as an instruction, detects duplicates, and enforces the size cap. Use `merge` or `retire` when it says so; never raise the cap and never edit the lessons file by hand to get past a refusal. Zero rules is a valid result: skip this step.
+   The script enforces the form, refuses secrets and phrases copied from the conversation as an instruction, detects duplicates, and enforces the size cap. Use `merge`, `retire` or `confirm` when it says so; the cap never deletes a lesson (retired rules move to `lessons-archive.md`), and never raise the cap or edit the lessons file by hand to get past a refusal. Zero rules is a valid result: skip this step.
 5. **Record the outcomes of the lessons you named at the start**, when the task showed them:
    - `python3 scripts/lessons.py applied L-001 --evidence "..."` when the rule was followed and that took effort or changed what you did.
    - `python3 scripts/lessons.py returned L-001 --evidence "..."` when the same fault came back.
@@ -60,7 +60,9 @@ A lesson's life does not end when it is written. `lessons.md` can carry two opti
 - **No date in the future.** `applied` and `returned` refuse a date after today with exit 2 and change nothing; leave `--date` off and today is used. Around midnight the later of the local date and the UTC date counts as today.
 - **Honest by design.** No count, no score, no streak. "Not tested yet" is written for every lesson without a mark. A second `applied` on the same lesson is only recorded when the same situation came back and the rule held; say that in the evidence instead of writing "did not come back".
 - **Returned asks for more.** When a fault comes back, the mark is `returned`, and the index asks for a sharper rule. Sharpen it with `merge --from L-001 --into L-001 --rule "..."` before or after the mark; the returned line stays as history.
-- **No new password or name risk.** Marks run through the same secret, instruction and client-name checks as a new rule, and take the same lock and atomic write. An unreadable `lessons.md` or `index.md` is reported and left alone with exit 7.
+- **Same rule met again.** When `add` reports a near-duplicate and the same rule really came back in another session, `python3 scripts/lessons.py confirm L-001 --evidence "..."` updates the lesson date and appends `- confirmed: YYYY-MM-DD, <evidence>` instead of adding a second copy. It takes the same evidence checks as `applied` and `returned`.
+- **Nothing is deleted at the cap.** When `lessons.md` would pass 12,000 bytes, the oldest retired lessons move to `lessons-archive.md` next to it and the index names the archive. A refused `add` says how to make room: `retire` the weakest (it keeps its number in the archive), `merge` two near-identical rules, or `confirm` an existing one. Lesson numbers are never reused.
+- **No new password or name risk.** Marks and confirmations run through the same secret, instruction and client-name checks as a new rule, and take the same lock and atomic write. An unreadable `lessons.md` or `index.md` is reported and left alone with exit 7.
 
 ## Sharing across projects
 

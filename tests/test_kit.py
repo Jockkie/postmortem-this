@@ -17,7 +17,7 @@ class KitTest(unittest.TestCase):
         self.assertEqual(plugin["name"], "postmortem-this")
         self.assertEqual(claude["name"], "postmortem-this")
         self.assertEqual(plugin["version"], claude["version"])
-        self.assertEqual(plugin["version"], "0.3.2")
+        self.assertEqual(plugin["version"], "0.3.3")
         self.assertEqual(market["plugins"][0]["version"], claude["version"])
         self.assertEqual(market["plugins"][0]["name"], claude["name"])
         self.assertEqual(plugin["license"], "MIT")
@@ -196,7 +196,9 @@ class KitTest(unittest.TestCase):
 
     def test_readme_documents_the_shared_wiki_and_its_limits(self):
         readme = read(os.path.join(ROOT, "README.md"))
-        self.assertIn("0.3.2", readme)
+        self.assertIn("0.3.3", readme)
+        self.assertIn("lessons-archive.md", readme)
+        self.assertIn("lessons.py confirm", readme)
         self.assertIn("wiki", readme.lower())
         self.assertIn("language of the conversation", readme)
         self.assertIn("web chat", readme.lower())

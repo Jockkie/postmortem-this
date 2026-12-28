@@ -13,7 +13,7 @@
       "name": "postmortem-this",
       "source": "./",
       "description": "End-of-task postmortem for a working session: a one-page report with evidence per claim, the cause of what went wrong, and at most three rules saved to a lessons file the next run reads.",
-      "version": "0.3.2"
+      "version": "0.3.3"
     }
   ]
 }

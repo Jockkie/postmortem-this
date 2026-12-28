@@ -2,6 +2,27 @@
 
 All notable changes to postmortem-this are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-28
+
+The cap no longer deletes a lesson: retired lessons move to `lessons-archive.md`, a new lesson is numbered above `lessons.md` and the archive together, and the index stays short.
+
+### Added
+
+- **Archive for retired lessons.** When `lessons.md` would pass its 12,000-byte cap, the oldest retired lessons move to `lessons-archive.md` next to it, with a header in the wiki language. Nothing is deleted: a lesson moved out keeps its id, its fields and its retirement reason, and the index names the archive and how many retired lessons it holds (in every wiki language). A wiki without an archive keeps working unchanged, and the archive file appears only when the cap moves a lesson out. If the archive cannot be read (for example an undownloaded iCloud placeholder), the script stops with exit 7 and changes nothing. The archive is written before `lessons.md` drops the lesson, and restored if a later write in the same call fails, so no half-finished move is left behind.
+- **`lessons.py confirm`.** Marks an existing active lesson as met again: it updates the lesson date and appends `- confirmed: YYYY-MM-DD, <evidence>` instead of adding a second copy. Same evidence rules as `applied` and `returned` (required pointer, not thin, not in the future, secret, instruction and client-name checks). A retired lesson cannot be confirmed, and the same evidence twice is a no-op. When `add` finds a near-duplicate, its refusal now points at `confirm` first.
+- **Merged lessons are archived too.** `merge --from L-004 --into L-002` writes L-004 to the archive as retired (`merged into L-002`) with its number, instead of dropping it.
+- **The index lists only the newest 10 reports.** Older reports stay in `reports/`; below the list the index says how many reports are shown out of the total and points at the `reports/` folder. An index with 10 reports or fewer looks as before.
+
+### Fixed
+
+- **Lesson numbers are never reused.** `lessons.py add`, `wiki.py adopt` and `wiki.py adopt-folder` read the highest id from `lessons.md` and `lessons-archive.md` together, under the same lock as the write, so a new lesson gets a number above both. Previously an id that had moved to the archive could be handed out again (a wiki whose archive ran to L-278 got L-028 as its next number).
+- **The index keeps the archive line.** Rebuilding the index in 0.3.2 dropped a line it did not know about; the lesson block is now written by the tool itself and the archive count is refreshed on every write and on `wiki.py index`.
+- **A refusal at the cap says how to make room without losing anything.** The error names `lessons.py retire <id> --reason "..."` (the lesson moves to the archive, keeps its number and stays searchable), `lessons.py merge`, `lessons.py confirm`, says numbers are never reused, and lists the oldest active lessons.
+
+### Changed
+
+- **Version** in `plugin.json` and the Claude Code manifests is 0.3.3. `README.md`, `SECURITY.md` and `references/lessons.md` list `lessons-archive.md`, `confirm` and the 10-report index list.
+
 ## [0.3.2] - 2026-12-28
 
 First public-ready tree: no private names in the tests, a single clean commit, and the README and SECURITY notes match what 0.3 does.

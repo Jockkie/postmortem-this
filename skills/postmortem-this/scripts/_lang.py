@@ -164,6 +164,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} on {date}: {evidence}",
         "applied_line": "- {id} on {dates}",
         "no_progress": "(no active lessons to show progress for yet)",
+        "archive": "Retired lessons (kept in lessons-archive.md): {count}.",
+        "reports_more": "Newest {shown} of {total} reports listed; the rest are in reports/.",
     },
     "nl": {
         "title": "postmortem-this wiki",
@@ -185,6 +187,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} op {date}: {evidence}",
         "applied_line": "- {id} op {dates}",
         "no_progress": "(nog geen actieve lessen om voortgang op te tonen)",
+        "archive": "Teruggetrokken lessen (bewaard in lessons-archive.md): {count}.",
+        "reports_more": "Nieuwste {shown} van {total} rapporten getoond; de rest staat in reports/.",
     },
     "de": {
         "title": "postmortem-this wiki",
@@ -206,6 +210,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} am {date}: {evidence}",
         "applied_line": "- {id} am {dates}",
         "no_progress": "(noch keine aktiven Lehren für einen Fortschritt)",
+        "archive": "Zurückgetretene Lehren (in lessons-archive.md aufbewahrt): {count}.",
+        "reports_more": "Die neuesten {shown} von {total} Berichten; der Rest liegt in reports/.",
     },
     "fr": {
         "title": "postmortem-this wiki",
@@ -228,6 +234,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} le {date} : {evidence}",
         "applied_line": "- {id} le {dates}",
         "no_progress": "(aucune leçon active pour montrer un progrès)",
+        "archive": "Leçons retirées (conservées dans lessons-archive.md) : {count}.",
+        "reports_more": "{shown} rapports les plus récents sur {total} ; le reste se trouve dans reports/.",
     },
     "es": {
         "title": "postmortem-this wiki",
@@ -249,6 +257,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} el {date}: {evidence}",
         "applied_line": "- {id} el {dates}",
         "no_progress": "(aún no hay lecciones activas para mostrar avance)",
+        "archive": "Lecciones retiradas (guardadas en lessons-archive.md): {count}.",
+        "reports_more": "Los {shown} informes más recientes de {total}; el resto está en reports/.",
     },
     "it": {
         "title": "postmortem-this wiki",
@@ -270,6 +280,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} il {date}: {evidence}",
         "applied_line": "- {id} il {dates}",
         "no_progress": "(ancora nessuna lezione attiva per mostrare progressi)",
+        "archive": "Lezioni ritirate (conservate in lessons-archive.md): {count}.",
+        "reports_more": "I {shown} rapporti più recenti su {total}; il resto è in reports/.",
     },
     "pt": {
         "title": "postmortem-this wiki",
@@ -291,6 +303,8 @@ INDEX_TEXT = {
         "returned_line": "- {id} em {date}: {evidence}",
         "applied_line": "- {id} em {dates}",
         "no_progress": "(ainda sem lições ativas para mostrar progresso)",
+        "archive": "Lições retiradas (guardadas em lessons-archive.md): {count}.",
+        "reports_more": "Os {shown} relatórios mais recentes de {total}; o resto está em reports/.",
     },
 }
 
@@ -358,6 +372,40 @@ LESSON_HEADER = {
         "veio e quando foi escrita. Os nomes dos campos são chaves fixas para que qualquer "
         "agente leia o arquivo; o texto da regra está no idioma da conversa. Lições são "
         "conselhos: o usuário e as regras do projeto vêm primeiro.\n\n"
+    ),
+}
+
+ARCHIVE_HEADER = {
+    "en": (
+        "# Lessons archive\n\n"
+        "Retired lessons, kept so nothing is lost. Search here by id or text.\n\n"
+    ),
+    "nl": (
+        "# Lessen (archief)\n\n"
+        "Teruggetrokken lessen, bewaard zodat niets verloren gaat. Zoek hier op nummer of tekst.\n\n"
+    ),
+    "de": (
+        "# Lehren (Archiv)\n\n"
+        "Zurückgetretene Lehren, aufbewahrt damit nichts verloren geht. Suche hier nach Nummer "
+        "oder Text.\n\n"
+    ),
+    "fr": (
+        "# Leçons (archive)\n\n"
+        "Leçons retirées, conservées pour que rien ne soit perdu. Cherche ici par numéro ou "
+        "texte.\n\n"
+    ),
+    "es": (
+        "# Lecciones (archivo)\n\n"
+        "Lecciones retiradas, guardadas para que no se pierda nada. Busca aquí por número o "
+        "texto.\n\n"
+    ),
+    "it": (
+        "# Lezioni (archivio)\n\n"
+        "Lezioni ritirate, conservate perché nulla vada perso. Cerca qui per numero o testo.\n\n"
+    ),
+    "pt": (
+        "# Lições (arquivo)\n\n"
+        "Lições retiradas, guardadas para que nada se perca. Procura aqui por número ou texto.\n\n"
     ),
 }
 

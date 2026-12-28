@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -468,8 +469,165 @@ class LessonsTest(unittest.TestCase):
         self.assertEqual(self.cli("retire", "L-001", "--reason", "old")[0], 0)
         code, out = self.add("If zulu, then yankee", when, evidence)
         self.assertEqual(code, 0, out)
-        self.assertIn("removed retired L-001", out)
+        self.assertIn("moved retired L-001", out)
         self.assertLessEqual(len(self.text().encode("utf-8")), 12000)
+        # Nothing is lost: the retired lesson moved to the archive next to lessons.md.
+        archive = os.path.join(os.path.dirname(self.path), "lessons-archive.md")
+        self.assertIn("## L-001", read(archive))
+        self.assertIn("- status: retired", read(archive))
+        # The index block names the archive so it stays findable.
+        store = load("_store")
+        lines = store.lesson_lines(self.mod.load(self.path), "en", os.path.dirname(self.path))
+        self.assertIn("lessons-archive.md", lines)
+
+    def test_confirm_updates_date_and_keeps_the_confirmation(self):
+        code, out = self.add("If a build fails, then read the compiler error before changing code")
+        self.assertEqual(code, 0, out)
+        code, out = self.cli(
+            "confirm", "L-001", "--evidence", "gesprek 2026-10-27, transcript regel 14: zelfde fout",
+            "--date", "2026-12-28",
+        )
+        self.assertEqual(code, 0, out)
+        self.assertIn("confirmed L-001", out)
+        body = self.text()
+        self.assertEqual(body.count("## L-"), 1)
+        self.assertIn("- date: 2026-12-28", body)
+        self.assertIn("- confirmed: 2026-12-28, gesprek 2026-10-27, transcript regel 14: zelfde fout", body)
+        # A second identical confirmation does not pile up.
+        code, out = self.cli(
+            "confirm", "L-001", "--evidence", "gesprek 2026-10-27, transcript regel 14: zelfde fout",
+            "--date", "2026-12-28",
+        )
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.text().count("- confirmed:"), 1)
+
+    def test_confirm_refuses_thin_evidence_a_retired_lesson_and_a_future_date(self):
+        self.add("If a build fails, then read the compiler error before changing code")
+        code, out = self.cli("confirm", "L-001", "--evidence", "ok", "--date", "2026-12-28")
+        self.assertEqual(code, 2, out)
+        code, out = self.cli("confirm", "L-001", "--evidence", "transcript regel 9: tweede keer", "--date", "2999-01-01")
+        self.assertEqual(code, 2, out)
+        self.assertIn("future", out)
+        self.cli("retire", "L-001", "--reason", "old")
+        code, out = self.cli("confirm", "L-001", "--evidence", "transcript regel 9: tweede keer", "--date", "2026-12-28")
+        self.assertEqual(code, 2, out)
+        self.assertIn("retired", out)
+        self.assertEqual(self.text().count("- confirmed:"), 0)
+
+    def test_duplicate_add_points_at_confirm(self):
+        self.add("If a build fails, then read the compiler error before changing code")
+        code, out = self.add("If a build fails, then read the compiler error before changing the code")
+        self.assertEqual(code, 4, out)
+        self.assertIn("lessons.py confirm L-001", out)
+        self.assertEqual(self.text().count("## L-"), 1)
+
+    def test_full_wiki_with_archive_keeps_every_lesson_and_never_reuses_a_number(self):
+        wiki = self.init_wiki("nl")
+        lessons_path = os.path.join(wiki, "lessons.md")
+        archive_path = os.path.join(wiki, "lessons-archive.md")
+        with open(archive_path, "w", encoding="utf-8") as f:
+            f.write(
+                "# Lessen (archief)\n\n"
+                "## L-028 Als een oude regel faalt, dan lees je eerst het logbestand\n"
+                "- when: oud werk\n- evidence: 2026-12-20, proef\n- date: 2026-12-20\n"
+                "- status: retired\n- retired: 2026-12-21, vervangen\n\n"
+                "## L-278 Als een laatste oude regel faalt, dan kijk je eerst naar de uitvoer\n"
+                "- when: oud werk\n- evidence: 2026-12-21, proef\n- date: 2026-12-21\n"
+                "- status: retired\n- retired: 2026-12-22, vervangen\n"
+            )
+        self.mod.MAX_BYTES = 2400
+        when, evidence = "w" * 190, "e " * 190
+        added_rules = []
+        added_ids = []
+        n = 0
+        while n < 25:
+            n += 1
+            rule = f"If word{n} kind{n} thing{n}, then act{n} do{n} go{n}"
+            code, out = self.add(rule, when, evidence, path=lessons_path)
+            if code:
+                break
+            added_rules.append(rule)
+            added_ids.append(out.split("added ")[1].split(" ")[0])
+        self.assertEqual(code, 5, out)
+        # The refusal names the ways out that lose nothing: retire (moves to the archive) or
+        # merge, and says numbers are never reused.
+        self.assertIn("Nothing is lost", out)
+        self.assertIn("lessons-archive.md", out)
+        self.assertIn("lessons.py retire", out)
+        self.assertIn("lessons.py merge", out)
+        self.assertNotIn("L-001", added_ids)
+        # The first new lesson is numbered above lessons.md and the archive together.
+        self.assertEqual(added_ids[0], "L-279")
+
+        # retire: the lesson leaves the active list and lands in the archive.
+        first = added_ids[0]
+        code, out = self.cli("retire", first, "--reason", "proef", path=lessons_path)
+        self.assertEqual(code, 0, out)
+        # add after retiring: gets a fresh number above everything used so far.
+        new_rule = "If zulu breaks, then yankee the first log line"
+        code, out = self.add(new_rule, when, evidence, path=lessons_path)
+        self.assertEqual(code, 0, out)
+        added_rules.append(new_rule)
+        newest = out.split("added ")[1].split(" ")[0]
+        self.assertGreater(int(newest.split("-")[1]), max(int(i.split("-")[1]) for i in added_ids))
+        added_ids.append(newest)
+
+        # merge: the folded lesson keeps its number in the archive.
+        active_path = lessons_path
+        merged_src = added_ids[1]
+        merged_dst = newest
+        merged_rule = "If zulu breaks, then yankee the first log line and read it"
+        code, out = self.cli(
+            "merge", "--from", merged_src, "--into", merged_dst, "--rule", merged_rule,
+            "--evidence", "ook in de tweede proef gezien", "--date", "2026-12-24",
+            path=active_path,
+        )
+        self.assertEqual(code, 0, out)
+        added_rules.append(merged_rule)
+
+        # confirm: same rule met again, no duplicate lesson.
+        code, out = self.cli(
+            "confirm", merged_dst, "--evidence", "transcript regel 21: dezelfde fout opnieuw",
+            "--date", "2026-12-28", path=active_path,
+        )
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"confirmed {merged_dst}", out)
+
+        # every lesson is still somewhere, and no number appears twice across both files.
+        lessons_text = read(lessons_path)
+        archive_text = read(archive_path)
+        for rule in added_rules:
+            self.assertIn(rule, lessons_text + archive_text, rule)
+        self.assertIn("## L-028", archive_text)
+        self.assertIn("## L-278", archive_text)
+        self.assertIn(f"## {first} ", archive_text)
+        self.assertIn(f"## {merged_src} ", archive_text)
+        self.assertIn("- status: retired", archive_text)
+        ids = []
+        for text in (lessons_text, archive_text):
+            ids += re.findall(r"^## (L-\d{3})\b", text, re.M)
+        self.assertEqual(len(ids), len(set(ids)), ids)
+        self.assertLessEqual(len(lessons_text.encode("utf-8")), 2400)
+
+        # the index names the archive and rebuilds keep that line.
+        index = read(os.path.join(wiki, "index.md"))
+        self.assertIn("lessons-archive.md", index)
+        self.assertIn("Teruggetrokken lessen", index)
+        code, out = self.wiki_cli("index")
+        self.assertEqual(code, 0, out)
+        self.assertIn("lessons-archive.md", read(os.path.join(wiki, "index.md")))
+
+    def test_undownloaded_archive_placeholder_stops_the_write(self):
+        wiki = self.init_wiki("nl")
+        lessons_path = os.path.join(wiki, "lessons.md")
+        self.add("If a test fails, then run it first", path=lessons_path)
+        before = read(lessons_path)
+        with open(os.path.join(wiki, ".lessons-archive.md.icloud"), "w", encoding="utf-8") as f:
+            f.write("placeholder")
+        code, out = self.add("If a deploy stalls, then read the log first", path=lessons_path)
+        self.assertEqual(code, 7, out)
+        self.assertIn("iCloud placeholder", out)
+        self.assertEqual(read(lessons_path), before)
 
     def test_lesson_with_client_or_project_name_is_refused(self):
         # 1. a keyword plus capitalised name trips the shape check

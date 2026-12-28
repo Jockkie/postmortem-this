@@ -3,6 +3,7 @@
 
     python3 scripts/lessons.py read
     python3 scripts/lessons.py add --rule "If X, then Y" --when "..." --evidence "..."
+    python3 scripts/lessons.py confirm L-001 --evidence "..." [--date YYYY-MM-DD]
     python3 scripts/lessons.py applied L-001 --evidence "..." [--date YYYY-MM-DD]
     python3 scripts/lessons.py returned L-001 --evidence "..." [--date YYYY-MM-DD]
     python3 scripts/lessons.py merge --from L-004 --into L-002 [--rule "..."] [--evidence "..."]
@@ -14,6 +15,16 @@ The path comes from ~/.postmortem-this/config.json (the shared wiki), override w
 field names are fixed keys. Writes take an exclusive lock and replace the file atomically, so
 two agents adding at the same time keep both lessons. An unreadable file is reported and left
 untouched.
+
+`confirm` marks an existing active lesson as met again (the same rule found in another
+session): it updates the date and appends `- confirmed: YYYY-MM-DD, <evidence>` instead of
+adding a second copy.
+
+The cap never loses a lesson. When lessons.md would pass its byte cap, the oldest retired
+lessons move to lessons-archive.md in the same wiki folder, so they stay searchable. A new
+lesson gets the next number above lessons.md and lessons-archive.md together, under the same
+lock, so a number is never used twice. The index names the archive and how many retired
+lessons it holds.
 
 `applied` and `returned` record what happened to a lesson later. Both need evidence: a
 pointer to a transcript line, command output or file. Without evidence nothing is recorded
@@ -34,8 +45,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _guard import private_names, scan, scan_injection, scan_names
-from _lang import LESSON_HEADER, is_rule, normalize_lang
+from _lang import ARCHIVE_HEADER, LESSON_HEADER, is_rule, normalize_lang
 from _store import (
+    ARCHIVE_NAME,
     UnreadableFile,
     atomic_write,
     ensure_writable,
@@ -54,6 +66,7 @@ MAX_EVIDENCE = 400
 DUP_THRESHOLD = 0.55
 MIN_EVENT_EVIDENCE = 12
 EVENT_KEYS = ("applied", "returned")
+CONFIRM_KEY = "confirmed"
 # Words that claim an outcome without pointing at anything. Not counted as evidence.
 PLACEHOLDER_EVIDENCE = {
     "onverifieerd", "unverified", "onbevestigd", "niet geverifieerd", "geen idee",
@@ -132,7 +145,7 @@ FIELD_ALIASES = {
 
 class Lesson:
     def __init__(self, id, rule, when, evidence, date, status="active", retired="", flag="",
-                 events=None):
+                 events=None, confirmed=None):
         self.id = id
         self.rule = rule
         self.when = when
@@ -143,6 +156,8 @@ class Lesson:
         self.flag = flag
         # (kind, date, text) in the order they were recorded: "applied" or "returned".
         self.events = list(events or [])
+        # (date, text) per confirm: the same rule met again in another session.
+        self.confirmed = list(confirmed or [])
 
     def render(self):
         lines = [
@@ -154,6 +169,8 @@ class Lesson:
         ]
         for kind, date, text in self.events:
             lines.append(f"- {kind}: {date}, {text}")
+        for date, text in self.confirmed:
+            lines.append(f"- {CONFIRM_KEY}: {date}, {text}")
         if self.retired:
             lines.append(f"- retired: {self.retired}")
         if self.flag:
@@ -205,14 +222,15 @@ def load(path):
         if m:
             if current is not None:
                 blocks.append(current)
-            current = {"id": m.group(1), "rule": m.group(2), "fields": {}, "events": []}
+            current = {"id": m.group(1), "rule": m.group(2), "fields": {}, "events": [],
+                       "confirmed": []}
             continue
         if current is not None:
             fm = FIELD_LINE.match(line)
             if fm:
                 key = fm.group(1).lower()
                 key = FIELD_ALIASES.get(key, key)
-                if key in EVENT_KEYS:
+                if key in EVENT_KEYS or key == CONFIRM_KEY:
                     date, _, text = fm.group(2).partition(", ")
                     date, text = date.strip(), text.strip()
                     if not DATE_FORM.match(date) or not text:
@@ -220,7 +238,10 @@ def load(path):
                             f"{current['id']}: '{key}' needs a date and evidence, written as "
                             "'YYYY-MM-DD, where the proof is'"
                         )
-                    current["events"].append((key, date, text))
+                    if key == CONFIRM_KEY:
+                        current["confirmed"].append((date, text))
+                    else:
+                        current["events"].append((key, date, text))
                 else:
                     current["fields"][key] = fm.group(2)
             elif line.strip():
@@ -250,6 +271,7 @@ def load(path):
                 retired=f.get("retired", ""),
                 flag=f.get("flag", ""),
                 events=b["events"],
+                confirmed=b.get("confirmed", []),
             )
         )
     return lessons
@@ -373,9 +395,36 @@ def validate_rule(rule):
     return None
 
 
-def next_id(lessons):
+def find_duplicate(lessons, rule):
+    """Return (lesson, similarity) for the closest active lesson at or above the threshold."""
+    best, best_sim = None, 0.0
+    for l in active(lessons):
+        sim = similarity(rule, l.rule)
+        if sim > best_sim:
+            best, best_sim = l, sim
+    if best is not None and best_sim >= DUP_THRESHOLD:
+        return best, best_sim
+    return None, best_sim
+
+
+def next_id(lessons, reserved=()):
+    """Next free id, above the highest number in lessons.md and in the archive together."""
     numbers = [int(l.id.split("-")[1]) for l in lessons]
+    numbers += [int(i.split("-")[1]) for i in reserved]
     return f"L-{(max(numbers) + 1 if numbers else 1):03d}"
+
+
+def archive_path(lessons_path):
+    """The archive lives next to lessons.md, in the same wiki folder."""
+    return os.path.join(os.path.dirname(os.path.abspath(lessons_path)), ARCHIVE_NAME)
+
+
+def archive_ids(lessons_path):
+    """Ids already used in lessons-archive.md, so a number is never handed out twice."""
+    text = read_text(archive_path(lessons_path))
+    if not text:
+        return set()
+    return set(re.findall(r"^##\s+(L-\d{3})\b", text, re.M))
 
 
 def active(lessons):
@@ -386,10 +435,10 @@ def oldest(lessons, n=5):
     return sorted(active(lessons), key=lambda l: (l.date, l.id))[:n]
 
 
-def fit(lessons):
-    """Drop the oldest retired lessons until the file fits. Returns (kept, dropped)."""
+def fit(lessons, lang="en"):
+    """Move the oldest retired lessons out until the file fits. Returns (kept, moved_out)."""
     kept, dropped = list(lessons), []
-    while len(dump(kept).encode("utf-8")) > MAX_BYTES:
+    while len(dump(kept, lang).encode("utf-8")) > MAX_BYTES:
         retired = sorted((l for l in kept if l.status != "active"), key=lambda l: (l.retired, l.id))
         if not retired:
             break
@@ -398,9 +447,106 @@ def fit(lessons):
     return kept, dropped
 
 
-def report_dropped(dropped):
+def report_dropped(dropped, path=None):
+    target = archive_path(path) if path else ARCHIVE_NAME
     for l in dropped:
-        print(f"removed retired {l.id} to stay under {MAX_BYTES} bytes: {l.rule}")
+        print(f"moved retired {l.id} to {target} to stay under {MAX_BYTES} bytes: {l.rule}")
+
+
+def append_archive(lessons_path, moved, lang="en"):
+    """Append lessons that leave lessons.md to lessons-archive.md. Never deletes a lesson.
+
+    Raises UnreadableFile when the archive exists but cannot be read, so the caller can abort
+    before lessons.md changes. A lesson whose id is already in the archive and whose block is
+    identical is skipped; a different block with that id is added next to it and reported, so
+    nothing is lost even when an older version reused a number.
+    """
+    if not moved:
+        return []
+    target = archive_path(lessons_path)
+    existing = read_text(target) or ""
+    if not existing.strip():
+        code = normalize_lang(lang)
+        existing = ARCHIVE_HEADER.get(code, ARCHIVE_HEADER["en"])
+    seen = set(re.findall(r"^##\s+(L-\d{3})\b", existing, re.M))
+    blocks = []
+    for l in moved:
+        block = l.render()
+        if l.id in seen:
+            if block in existing:
+                continue
+            print(
+                f"note: {target} already holds {l.id}; added the copy from lessons.md next to "
+                "it so nothing is lost"
+            )
+        blocks.append(block)
+        seen.add(l.id)
+    if blocks:
+        body = existing.rstrip("\n") + "\n\n" + "\n\n".join(blocks) + "\n"
+        atomic_write(target, body)
+    return [l.id for l in moved]
+
+
+def restore_archive(archive_file, previous):
+    """Put lessons-archive.md back after a failed write, so no half-finished move remains."""
+    if previous is None:
+        if os.path.exists(archive_file):
+            os.unlink(archive_file)
+    else:
+        atomic_write(archive_file, previous)
+
+
+def persist(path, lessons, archive_extra=None):
+    """Fit under the byte cap, archive what moves out, save lessons.md and update the index.
+
+    A retired lesson that no longer fits moves to lessons-archive.md before lessons.md drops
+    it, so the cap never loses a lesson. Returns (saved, moved_out); saved is None when the
+    file still passes MAX_BYTES and nothing was changed.
+    """
+    lang = language_for_path(path)
+    projected, dropped = fit(lessons, lang)
+    body = dump(projected, lang)
+    if len(body.encode("utf-8")) > MAX_BYTES:
+        print(
+            f"error: the file would be {len(body.encode('utf-8'))} bytes, cap is "
+            f"{MAX_BYTES}; nothing was changed"
+        )
+        return None, None
+    moved = list(archive_extra or []) + dropped
+    archive_file = archive_path(path)
+    previous = read_text(archive_file) if moved else None
+    archive_written = False
+    saved = False
+    try:
+        if moved:
+            append_archive(path, moved, lang)
+            archive_written = True
+        index_path, index_text = index_update(path, projected)
+        save(path, projected, lang)
+        saved = True
+        if index_path and index_text is not None:
+            atomic_write(index_path, index_text)
+    except BaseException:
+        if archive_written and not saved:
+            restore_archive(archive_file, previous)
+        raise
+    report_dropped(dropped, path)
+    return projected, dropped
+
+
+def room_help(lessons):
+    """Say how to make room without losing a lesson, then list the oldest active ones."""
+    print("Nothing is lost when you make room:")
+    print('  - retire the weakest lesson: lessons.py retire <id> --reason "..."')
+    print(f"    it moves to {ARCHIVE_NAME}, keeps its number and stays searchable")
+    print('  - fold two near-identical lessons: lessons.py merge --from L-00x --into L-00y '
+          '--rule "..." --evidence "..."')
+    print('  - if the rule already exists: lessons.py confirm <id> --evidence "..."')
+    print(f"  - lesson numbers are never reused: a new lesson is numbered above lessons.md and "
+          f"{ARCHIVE_NAME} together")
+    print("Oldest active first:")
+    for l in oldest(lessons):
+        print(f"  {l.id} {l.date} {l.rule}")
 
 
 def _resolve_path(args):
@@ -505,37 +651,24 @@ def cmd_add(args):
         with file_lock(path):
             lessons = load(path)
             existing = active(lessons)
-            for l in existing:
-                sim = similarity(rule, l.rule)
-                if sim >= DUP_THRESHOLD:
-                    print(
-                        f"refused: close to {l.id} already (similarity {sim:.2f}). "
-                        f"Fold it in with: lessons.py merge --from {l.id} --into {l.id} "
-                        '--rule "..." --evidence "..."'
-                    )
-                    return 4
-            if len(existing) + 1 > MAX_ACTIVE:
-                print(f"refused: {len(existing)} active lessons, cap is {MAX_ACTIVE}. Retire or merge one first:")
-                for l in oldest(lessons):
-                    print(f"  {l.id} {l.date} {l.rule}")
-                return 5
-            lesson = Lesson(next_id(lessons), rule, when, evidence, date)
-            projected, dropped = fit(lessons + [lesson])
-            lang = language_for_path(path)
-            body = dump(projected, lang)
-            if len(body.encode("utf-8")) > MAX_BYTES:
+            dup, sim = find_duplicate(lessons, rule)
+            if dup is not None:
                 print(
-                    f"refused: the file would be {len(body.encode('utf-8'))} bytes, cap is "
-                    f"{MAX_BYTES}. Retire or merge one first:"
+                    f"refused: close to {dup.id} already (similarity {sim:.2f}). "
+                    f'Confirm it with: lessons.py confirm {dup.id} --evidence "..." '
+                    f"or fold it in with: lessons.py merge --from {dup.id} --into {dup.id} "
+                    '--rule "..." --evidence "..."'
                 )
-                for l in oldest(lessons):
-                    print(f"  {l.id} {l.date} {l.rule}")
+                return 4
+            if len(existing) + 1 > MAX_ACTIVE:
+                print(f"refused: {len(existing)} active lessons, cap is {MAX_ACTIVE}.")
+                room_help(lessons)
                 return 5
-            index_path, index_text = index_update(path, projected)
-            save(path, projected, lang)
-            if index_path and index_text is not None:
-                atomic_write(index_path, index_text)
-            report_dropped(dropped)
+            lesson = Lesson(next_id(lessons, archive_ids(path)), rule, when, evidence, date)
+            saved, _ = persist(path, lessons + [lesson])
+            if saved is None:
+                room_help(lessons)
+                return 5
             print(f"added {lesson.id} to {path}")
             return 0
     except UnreadableFile as e:
@@ -586,17 +719,10 @@ def cmd_merge(args):
                     src.evidence = (src.evidence + "; " + evidence) if src.evidence else evidence
                 src.date = date
                 src.flag = name_flag(src.rule, src.when, src.evidence)
-                lessons, dropped = fit(lessons)
-                lang = language_for_path(path)
-                body = dump(lessons, lang)
-                if len(body.encode("utf-8")) > MAX_BYTES:
-                    print(f"error: the file would be {len(body.encode('utf-8'))} bytes, cap is {MAX_BYTES}")
+                saved, _ = persist(path, lessons)
+                if saved is None:
+                    room_help(lessons)
                     return 5
-                index_path, index_text = index_update(path, lessons)
-                save(path, lessons, lang)
-                if index_path and index_text is not None:
-                    atomic_write(index_path, index_text)
-                report_dropped(dropped)
                 print(f"updated {src.id} in {path}")
                 return 0
 
@@ -612,17 +738,14 @@ def cmd_merge(args):
                 dst.evidence = (dst.evidence + "; " + evidence) if dst.evidence else evidence
             dst.date = date
             dst.flag = name_flag(dst.rule, dst.when, dst.evidence)
-            lessons, dropped = fit([l for l in lessons if l.id != src.id])
-            lang = language_for_path(path)
-            body = dump(lessons, lang)
-            if len(body.encode("utf-8")) > MAX_BYTES:
-                print(f"error: the file would be {len(body.encode('utf-8'))} bytes, cap is {MAX_BYTES}")
+            # The folded lesson moves to the archive with its number, so nothing disappears.
+            src.status = "retired"
+            src.retired = f"{date}, merged into {dst.id}"
+            remaining = [l for l in lessons if l.id != src.id]
+            saved, _ = persist(path, remaining, archive_extra=[src])
+            if saved is None:
+                room_help(remaining)
                 return 5
-            index_path, index_text = index_update(path, lessons)
-            save(path, lessons, lang)
-            if index_path and index_text is not None:
-                atomic_write(index_path, index_text)
-            report_dropped(dropped)
             print(f"merged {src.id} into {dst.id} in {path}")
             return 0
     except UnreadableFile as e:
@@ -658,11 +781,10 @@ def cmd_retire(args):
                 return refused
             lesson.status = "retired"
             lesson.retired = f"{args.date or datetime.date.today().isoformat()}, {reason}"
-            lang = language_for_path(path)
-            index_path, index_text = index_update(path, lessons)
-            save(path, lessons, lang)
-            if index_path and index_text is not None:
-                atomic_write(index_path, index_text)
+            saved, _ = persist(path, lessons)
+            if saved is None:
+                room_help(lessons)
+                return 5
             print(f"retired {lesson.id} in {path}")
             return 0
     except UnreadableFile as e:
@@ -739,21 +861,79 @@ def _record_event(args, kind):
                 print(f"error: {lesson.id} is retired; {kind} is only recorded for an active lesson")
                 return 2
             lesson.events.append((kind, date, evidence))
-            projected, dropped = fit(lessons)
-            lang = language_for_path(path)
-            body = dump(projected, lang)
-            if len(body.encode("utf-8")) > MAX_BYTES:
-                print(
-                    f"refused: the file would be {len(body.encode('utf-8'))} bytes, cap is "
-                    f"{MAX_BYTES}. Retire or merge a lesson first."
-                )
+            saved, _ = persist(path, lessons)
+            if saved is None:
+                room_help(lessons)
                 return 5
-            index_path, index_text = index_update(path, projected)
-            save(path, projected, lang)
-            if index_path and index_text is not None:
-                atomic_write(index_path, index_text)
-            report_dropped(dropped)
             print(f"marked {lesson.id} {kind} on {date} in {path}")
+            return 0
+    except UnreadableFile as e:
+        print(f"error: {e}")
+        return 7
+    except ValueError as e:
+        print(f"error: {e}")
+        return 2
+    except OSError as e:
+        print(f"error: could not write to {path}: {e}; nothing was changed")
+        return 7
+
+
+def cmd_confirm(args):
+    """Mark an active lesson as met again: update its date and keep a confirmed line."""
+    path = _resolve_path(args)
+    if not path:
+        return 2
+    evidence = clean(args.evidence or "")
+    date = args.date or datetime.date.today().isoformat()
+    if not DATE_FORM.match(date):
+        print("error: date must be YYYY-MM-DD")
+        return 2
+    try:
+        given = datetime.date.fromisoformat(date)
+    except ValueError:
+        print(f"error: {date} is not a real calendar date; nothing was changed")
+        return 2
+    latest = latest_accepted_date()
+    if given > latest:
+        print(f"error: {date} is in the future (today is {latest.isoformat()}); nothing was changed")
+        return 2
+    if not evidence:
+        print("error: --evidence is required: where the same rule was met again")
+        return 2
+    if len(evidence) < MIN_EVENT_EVIDENCE or evidence.lower().strip(" .!") in PLACEHOLDER_EVIDENCE:
+        print(f"error: --evidence is too thin to count ({evidence!r}). Name the session or file where it showed.")
+        return 2
+    if not EVIDENCE_POINTER.search(evidence):
+        print(f"error: --evidence has no pointer to where it showed ({evidence!r}).")
+        return 2
+    if len(evidence) > MAX_EVIDENCE:
+        print(f"error: --evidence is longer than {MAX_EVIDENCE} characters")
+        return 2
+    refused = refuse_secrets({"evidence": evidence})
+    if refused:
+        return refused
+    try:
+        ensure_writable(os.path.dirname(os.path.abspath(path)), [path])
+        with file_lock(path):
+            lessons = load(path)
+            by_id = {l.id: l for l in lessons}
+            lesson = by_id.get(args.id)
+            if not lesson:
+                print(f"error: {args.id} is not in {path}")
+                return 2
+            if lesson.status != "active":
+                print(f"error: {lesson.id} is retired; only an active lesson can be confirmed")
+                return 2
+            if any(text == evidence for _, text in lesson.confirmed):
+                print(f"{lesson.id} already carries this confirmation; nothing was changed")
+                return 0
+            lesson.confirmed.append((date, evidence))
+            lesson.date = date
+            saved, _ = persist(path, lessons)
+            if saved is None:
+                room_help(lessons)
+                return 5
+            print(f"confirmed {lesson.id} on {date} in {path}")
             return 0
     except UnreadableFile as e:
         print(f"error: {e}")
@@ -788,6 +968,11 @@ def build_parser():
     a.add_argument("--evidence", required=True)
     a.add_argument("--date", default=None)
 
+    c = sub.add_parser("confirm", help="mark a lesson as met again: update its date, keep the evidence")
+    c.add_argument("id")
+    c.add_argument("--evidence", default=None)
+    c.add_argument("--date", default=None)
+
     for name, help_text in (
         ("applied", "record that a lesson was applied, with evidence"),
         ("returned", "record that the fault behind a lesson came back, with evidence"),
@@ -818,6 +1003,7 @@ def main(argv=None):
         "read": cmd_read,
         "list": cmd_list,
         "add": cmd_add,
+        "confirm": cmd_confirm,
         "applied": cmd_applied,
         "returned": cmd_returned,
         "merge": cmd_merge,

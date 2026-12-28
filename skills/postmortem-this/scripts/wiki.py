@@ -404,6 +404,7 @@ def cmd_adopt(args):
             ensure_writable(os.path.dirname(source), [source])
         with file_lock(paths["lessons"]):
             lessons_list = lessons_mod.load(paths["lessons"])
+            reserved = lessons_mod.archive_ids(paths["lessons"])
             # Recheck inside the lock: a concurrent writer may have added the same rule.
             for lesson, _ in _adopt_plan(lessons_list, old):
                 hit = None
@@ -416,7 +417,7 @@ def cmd_adopt(args):
                     continue
                 flag = _flag_text(lesson)
                 new = lessons_mod.Lesson(
-                    lessons_mod.next_id(lessons_list),
+                    lessons_mod.next_id(lessons_list, reserved),
                     lesson.rule,
                     lesson.when,
                     lesson.evidence,
@@ -570,6 +571,7 @@ def cmd_adopt_folder(args):
                 ensure_writable(os.path.dirname(path), [path])
         with file_lock(paths["lessons"]):
             lessons_list = lessons_mod.load(paths["lessons"])
+            reserved = lessons_mod.archive_ids(paths["lessons"])
             # Recompute the whole plan inside the lock, so a concurrent writer is never overwritten.
             for path, entries in plan_for(lessons_list):
                 for lesson, hit in entries:
@@ -578,7 +580,7 @@ def cmd_adopt_folder(args):
                         continue
                     flag = _flag_text(lesson)
                     new = lessons_mod.Lesson(
-                        lessons_mod.next_id(lessons_list),
+                        lessons_mod.next_id(lessons_list, reserved),
                         lesson.rule,
                         lesson.when,
                         lesson.evidence,

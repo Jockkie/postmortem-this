@@ -206,6 +206,23 @@ class WikiTest(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("already exists with other content", out)
 
+    def test_index_lists_only_the_newest_ten_reports_and_points_at_the_folder(self):
+        self.cli("init", "--path", self.wiki, "--language", "en", "--yes")
+        reports = os.path.join(self.wiki, "reports")
+        for n in range(1, 13):
+            with open(os.path.join(reports, f"2026-01-{n:02d}-session-{n:02d}.md"), "w", encoding="utf-8") as f:
+                f.write("A saved report.\n")
+        code, out = self.cli("index")
+        self.assertEqual(code, 0, out)
+        index = read(os.path.join(self.wiki, "index.md"))
+        self.assertIn("[2026-01-12-session-12](reports/2026-01-12-session-12.md)", index)
+        self.assertIn("[2026-01-03-session-03](reports/2026-01-03-session-03.md)", index)
+        self.assertNotIn("2026-01-01-session-01.md", index)
+        self.assertNotIn("2026-01-02-session-02.md", index)
+        self.assertIn("Newest 10 of 12 reports", index)
+        self.assertIn("reports/", index)
+        self.assertEqual(index.count("](reports/"), 10)
+
     def test_index_rebuild_and_foreign_index_protection(self):
         self.cli("init", "--path", self.wiki, "--language", "nl", "--yes")
         index = os.path.join(self.wiki, "index.md")
