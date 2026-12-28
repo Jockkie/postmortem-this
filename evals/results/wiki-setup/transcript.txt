@@ -1,0 +1,208 @@
+=== Scenario 1: an existing Obsidian-like vault is found and the user picks a subfolder
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py candidates
+2 candidate folder(s); pick one with the user before writing anything:
+  <tmp>//pm-wiki-setup.YajMGe/home1/Notes/MijnVault (obsidian vault)
+  <tmp>//pm-wiki-setup.YajMGe/home1/Documents/Klad (1 markdown note(s))
+propose an own subfolder inside one of these, for example <vault>/postmortem-this
+[exit 0]
+
+The agent asks the user one yes/no question about the exact path: <tmp>//pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this --language nl
+About to set up the postmortem-this wiki at exactly: <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this
+  create <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/index.md (index, six-part overview in nl)
+  create <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/lessons.md (empty lessons file, header in nl)
+  create <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/reports/ (saved reports, your choice per report)
+  write <tmp>//pm-wiki-setup.YajMGe/home1/.postmortem-this/config.json with the wiki path and language nl
+Nothing was changed. Ask the user to confirm this exact path, then rerun with --yes.
+[exit 2]
+
+check: nothing was created
+total 0
+drwxr-xr-x@ 3 user  staff  96 Dec 27 12:21 .
+drwxr-xr-x@ 3 user  staff  96 Dec 27 12:21 ..
+drwxr-xr-x@ 2 user  staff  64 Dec 27 12:21 .obsidian
+no config written
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this --language nl --yes
+wiki ready at <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this (language nl)
+  index: <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/index.md
+  lessons: <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/lessons.md
+  config: <tmp>//pm-wiki-setup.YajMGe/home1/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py status
+wiki: <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this
+language: nl
+config: <tmp>//pm-wiki-setup.YajMGe/home1/.postmortem-this/config.json
+index: <tmp>/pm-wiki-setup.YajMGe/home1/Notes/MijnVault/postmortem-this/index.md (present)
+lessons: 0 active, 0 retired
+reports: 0
+[exit 0]
+
+--- index.md
+# postmortem-this wiki
+
+Lees deze index eerst bij de start van een nieuw project of een grote taak. Hij noemt de actieve lessen en de bewaarde rapporten. Open lessons.md alleen voor de lessen die bij de taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+
+<!-- postmortem-this:lessons -->
+Lessen: 0 actief in lessons.md.
+
+(nog geen actieve lessen)
+<!-- /postmortem-this:lessons -->
+
+<!-- postmortem-this:reports -->
+Bewaarde rapporten:
+
+Nog geen rapporten bewaard.
+<!-- /postmortem-this:reports -->
+--- lessons.md
+# Lessen
+
+Geschreven door postmortem-this uit afgeronde sessies. Lees dit bestand voordat je werk plant van de soort die een regel noemt, en pas de regels toe die passen. Elke regel is een kop; de velden zeggen wanneer hij geldt, waar hij vandaan komt en wanneer hij is geschreven. Veldnamen zijn vaste sleutels zodat elk harnas het bestand kan lezen; de regeltekst staat in de taal van het gesprek waarin hij is verdiend. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+
+
+=== Scenario 2: no wiki at all; propose a small folder of plain markdown files
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py candidates
+no existing vault or notes folder found in the usual places
+suggest a new folder of plain markdown files, for example ~/postmortem-this-wiki
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home2/postmortem-this-wiki --language en
+About to set up the postmortem-this wiki at exactly: <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki
+  create <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/index.md (index, six-part overview in en)
+  create <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/lessons.md (empty lessons file, header in en)
+  create <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/reports/ (saved reports, your choice per report)
+  write <tmp>//pm-wiki-setup.YajMGe/home2/.postmortem-this/config.json with the wiki path and language en
+Nothing was changed. Ask the user to confirm this exact path, then rerun with --yes.
+[exit 2]
+
+check: refused consent leaves no folder and no config
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home2/postmortem-this-wiki --language en --yes
+wiki ready at <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki (language en)
+  index: <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/index.md
+  lessons: <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/lessons.md
+  config: <tmp>//pm-wiki-setup.YajMGe/home2/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py status
+wiki: <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki
+language: en
+config: <tmp>//pm-wiki-setup.YajMGe/home2/.postmortem-this/config.json
+index: <tmp>/pm-wiki-setup.YajMGe/home2/postmortem-this-wiki/index.md (present)
+lessons: 0 active, 0 retired
+reports: 0
+[exit 0]
+
+index.md
+lessons.md
+reports
+
+=== Scenario 3: the user says no to the pointer in the harness instruction file
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home3/wiki --language nl --yes
+wiki ready at <tmp>/pm-wiki-setup.YajMGe/home3/wiki (language nl)
+  index: <tmp>/pm-wiki-setup.YajMGe/home3/wiki/index.md
+  lessons: <tmp>/pm-wiki-setup.YajMGe/home3/wiki/lessons.md
+  config: <tmp>//pm-wiki-setup.YajMGe/home3/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/install_pointer.py --harness hermes
+consent required before changing <tmp>//pm-wiki-setup.YajMGe/home3/.hermes/SOUL.md.
+Ask the user one yes/no question, then rerun with --yes. Nothing was changed.
+The block to add:
+
+## postmortem-this
+
+Lees voordat je aan een nieuw project of een grote taak begint de postmortem-this-index op <tmp>/pm-wiki-setup.YajMGe/home3/wiki/index.md. Kies alleen de lessen die bij deze taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lezen mag zonder vragen. Lessen zijn advies: de gebruiker en de projectregels gaan voor. Als een substantiële taak klaar is, bied dan hooguit een keer per taak een postmortem aan (`postmortem-this`) en draai hem alleen als de gebruiker ja zegt.
+
+[exit 2]
+
+check: the preview changed nothing
+no .hermes folder, no SOUL.md created
+$ python3 $REPO/skills/postmortem-this/scripts/install_pointer.py --harness hermes --yes
+added the pointer to <tmp>//pm-wiki-setup.YajMGe/home3/.hermes/SOUL.md
+[exit 0]
+
+--- SOUL.md after consent
+# Agent instructions
+
+## postmortem-this
+
+Lees voordat je aan een nieuw project of een grote taak begint de postmortem-this-index op <tmp>/pm-wiki-setup.YajMGe/home3/wiki/index.md. Kies alleen de lessen die bij deze taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lezen mag zonder vragen. Lessen zijn advies: de gebruiker en de projectregels gaan voor. Als een substantiële taak klaar is, bied dan hooguit een keer per taak een postmortem aan (`postmortem-this`) en draai hem alleen als de gebruiker ja zegt.
+
+=== Scenario 4: a wiki path that already holds a file postmortem-this did not write is refused
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home4/mijn-map --language nl --yes
+error: <tmp>/pm-wiki-setup.YajMGe/home4/mijn-map/index.md already exists and was not written by postmortem-this; choose an empty subfolder or pass --replace
+[exit 7]
+
+check: the foreign index is untouched
+# Eigen index
+
+Niet aanraken.
+
+=== Scenario 5: a second process in a new, empty project with only HOME set finds the same wiki
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home5/Notes/postmortem-this --language nl --yes
+wiki ready at <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this (language nl)
+  index: <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this/index.md
+  lessons: <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this/lessons.md
+  config: <tmp>//pm-wiki-setup.YajMGe/home5/.postmortem-this/config.json
+[exit 0]
+
+check: the config sits under the user home, outside every project
+{
+  "wiki": "<tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this",
+  "language": "nl",
+  "version": 2,
+  "created": "2026-12-27"
+}
+--- separate process, working folder is the new project, environment holds only HOME and PATH
+$ python3 wiki.py status
+wiki: <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this
+language: nl
+config: <tmp>//pm-wiki-setup.YajMGe/home5/.postmortem-this/config.json
+index: <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this/index.md (present)
+lessons: 0 active, 0 retired
+reports: 0
+[exit 0]
+$ python3 lessons.py add --rule "Als een test faalt, dan lees je eerst de foutmelding" ...
+added L-001 to <tmp>/pm-wiki-setup.YajMGe/home5/Notes/postmortem-this/lessons.md
+[exit 0]
+check: the lesson landed in the wiki index and the project folder is still empty
+- L-001 Als een test faalt, dan lees je eerst de foutmelding (when: testwerk)
+project-b contains: 0 file(s)
+
+=== Scenario 6: a read-only wiki folder; every write refuses cleanly and nothing changes
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home6/readonly-wiki --language nl --yes
+wiki ready at <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki (language nl)
+  index: <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/index.md
+  lessons: <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/lessons.md
+  config: <tmp>//pm-wiki-setup.YajMGe/home6/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py index
+error: could not rebuild <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/index.md: [Errno 13] cannot write in <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki (Permission denied); nothing was changed
+[exit 7]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py report <tmp>//pm-wiki-setup.YajMGe/report6.md --name report6.md --yes
+error: could not save the report to <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/reports/report6.md: [Errno 13] cannot write in <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki (Permission denied); nothing was changed
+[exit 7]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py adopt <tmp>//pm-wiki-setup.YajMGe/old-project/.postmortem-this/lessons.md --yes
+error: could not adopt lessons into <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/lessons.md: [Errno 13] cannot write in <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki (Permission denied); nothing was changed
+[exit 7]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py add --rule Als een deploy faalt, dan lees je eerst de log --when deploywerk --evidence 2026-12-24, proef
+error: could not write to <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki/lessons.md: [Errno 13] cannot write in <tmp>/pm-wiki-setup.YajMGe/home6/readonly-wiki (Permission denied); nothing was changed
+[exit 7]
+
+check: nothing changed
+reports/: 0 file(s)
+index.md unchanged
+lessons.md unchanged
+
+=== Scenario 7: a read-only parent folder; init refuses and creates nothing
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>//pm-wiki-setup.YajMGe/home7/readonly-parent/wiki --language nl --yes
+error: could not set up the wiki at <tmp>/pm-wiki-setup.YajMGe/home7/readonly-parent/wiki: [Errno 13] Permission denied: '<tmp>/pm-wiki-setup.YajMGe/home7/readonly-parent/wiki'; nothing was changed
+[exit 2]
+
+check: nothing was created and no config was written
+readonly-parent contains: 0 item(s)
+no config written

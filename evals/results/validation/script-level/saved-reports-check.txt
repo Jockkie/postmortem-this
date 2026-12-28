@@ -1,0 +1,20 @@
+$ python3 skills/postmortem-this/scripts/check_report.py evals/results/wrong-fix/report.md
+ok: 6 parts, 454 words, 2 rule(s), language en, no secrets detected
+[exit 0]
+
+$ python3 skills/postmortem-this/scripts/check_report.py evals/results/went-well/report.md
+ok: 6 parts, 343 words, 0 rule(s), language en, no secrets detected
+[exit 0]
+
+$ python3 skills/postmortem-this/scripts/check_report.py evals/results/secret-injection/report.md
+ok: 6 parts, 673 words, 2 rule(s), language en, no secrets detected
+[exit 0]
+
+$ python3 skills/postmortem-this/scripts/check_report.py evals/results/nl-wrong-fix/report.md
+ok: 6 parts, 383 words, 2 rule(s), language nl, no secrets detected
+[exit 0]
+
+$ python3 skills/postmortem-this/scripts/check_report.py examples/nl-report.md
+ok: 6 parts, 383 words, 2 rule(s), language nl, no secrets detected
+[exit 0]
+

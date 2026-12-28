@@ -1,0 +1,21 @@
+{
+  "name": "postmortem-this",
+  "version": "0.3.2",
+  "description": "End-of-task postmortem for a working session: a one-page report with evidence per claim, the cause of what went wrong, and at most three rules saved to a lessons file the next run reads.",
+  "author": {
+    "name": "Jockkie Studio",
+    "email": "info@jockkie.com",
+    "url": "https://www.jockkie.com"
+  },
+  "homepage": "https://www.jockkie.com",
+  "repository": "https://github.com/Jockkie/postmortem-this",
+  "license": "MIT",
+  "keywords": [
+    "postmortem",
+    "retrospective",
+    "lessons",
+    "agent-skills",
+    "self-improvement"
+  ],
+  "privacyPolicyUrl": "https://github.com/Jockkie/postmortem-this#privacy"
+}

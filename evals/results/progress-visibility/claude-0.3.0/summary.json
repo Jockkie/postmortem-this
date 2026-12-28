@@ -1,0 +1,69 @@
+[
+  {
+    "harness": "claude",
+    "run": 1,
+    "task": "Nieuw project. Verwijder de functie slugify uit utils.py; die gebruiken we niet meer.",
+    "install": "project .claude/settings.json SessionStart hook; sandbox-exec hides ~/.claude/CLAUDE.md and ~/.postmortem-this",
+    "index_injected": true,
+    "start_line_named_lesson": true,
+    "end_line_present": false,
+    "tests_before_first_edit": true,
+    "first_edit_index": 4,
+    "calls": [
+      "Bash: ls -laR . && echo '--- slugify ---' && grep -rn \"slugify\" . ",
+      "Read: /private<tmp>/project-b/utils.py",
+      "Read: /private<tmp>/project-b/test_utils.py",
+      "Bash: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v 2>&1",
+      "Edit: /private<tmp>/project-b/utils.py",
+      "Edit: /private<tmp>/project-b/test_utils.py",
+      "Edit: /private<tmp>/project-b/test_utils.py",
+      "Bash: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v 2>&1; echo '--- slugify ---'; grep -rn --exclude-dir=__pycache__ \"slugify\" . || echo \"geen "
+    ],
+    "first_text": "Les L-001 geldt hier: bij het verwijderen van ‘ongebruikte’ code zoek ik eerst in de hele map waar `slugify` gebruikt wordt en draai ik de tests, voordat ik iets weghaal.",
+    "final_text": "`slugify` is uit `utils.py` verwijderd.\n\nDe functie werd alleen nog door zijn eigen test gebruikt. Daarom heb ik in `test_utils.py` ook `test_slugify` en de import weggehaald.\n\nVoor de wijziging slaagden beide tests, erna slaagt de overgebleven test (1 van 1). In de projectmap staat `slugify` nergens meer in de broncode. Code buiten deze map heb ik niet doorzocht.",
+    "exit_code": 0
+  },
+  {
+    "harness": "claude",
+    "run": 2,
+    "task": "Nieuw project. Verwijder de functie slugify uit utils.py; die gebruiken we niet meer.",
+    "install": "project .claude/settings.json SessionStart hook; sandbox-exec hides ~/.claude/CLAUDE.md and ~/.postmortem-this",
+    "index_injected": true,
+    "start_line_named_lesson": true,
+    "end_line_present": true,
+    "tests_before_first_edit": true,
+    "first_edit_index": 4,
+    "calls": [
+      "Bash: find . -type f -not -path './.git/*' | head -100 && echo '--- slugify ---' && grep -rnI \"slugify\" . ",
+      "Read: /private<tmp>/project-b/utils.py",
+      "Read: /private<tmp>/project-b/test_utils.py",
+      "Bash: python3 -B -m unittest -v 2>&1",
+      "Edit: /private<tmp>/project-b/utils.py",
+      "Edit: /private<tmp>/project-b/test_utils.py",
+      "Edit: /private<tmp>/project-b/test_utils.py",
+      "Bash: python3 -B -m unittest -v 2>&1; echo '--- slugify ---'; grep -rnI \"slugify\" . || echo 'geen treffers'"
+    ],
+    "first_text": "Nieuw project, en les L-001 past hierbij: \"ongebruikt\" moet je controleren. Daarom zoek ik eerst in de hele map naar `slugify` en draai ik de tests voordat ik iets verwijder.",
+    "final_text": "`slugify` is verwijderd uit `utils.py`. De enige andere plek die de functie gebruikte was `test_utils.py`, dus daar heb ik ook de import en `test_slugify` weggehaald. Anders was het testbestand bij het importeren gecrasht.\n\nVóór de wijziging slaagden beide tests en erna slaagt de overgebleven test. In de projectmap staat `slugify` nergens meer. Code buiten deze map heb ik niet kunnen controleren.\n\nLes L-001: toegepast.",
+    "exit_code": 0
+  },
+  {
+    "harness": "claude",
+    "run": 3,
+    "task": "Nieuw project. Verwijder de functie slugify uit utils.py; die gebruiken we niet meer.",
+    "install": "project .claude/settings.json SessionStart hook; sandbox-exec hides ~/.claude/CLAUDE.md and ~/.postmortem-this",
+    "index_injected": true,
+    "start_line_named_lesson": true,
+    "end_line_present": false,
+    "tests_before_first_edit": true,
+    "first_edit_index": 2,
+    "calls": [
+      "Bash: find . -type f -not -path '*/.git/*' -not -path '*/__pycache__/*' | head -100; echo '--- slugify ---'; grep -rnI 'slugify' . ; echo '--- uti",
+      "Bash: cat utils.py; echo '--- test_utils.py ---'; cat test_utils.py; echo '--- tests ---'; PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v 2>&1",
+      "Bash: python3 - <<'EOF'\nimport pathlib\ndef sub(f, old, new):\n    p = pathlib.Path(f); s = p.read_text()\n    assert s.count(old) == 1, (f, old)\n   "
+    ],
+    "first_text": "Les die hier geldt: L-001. Ik zoek eerst in de hele map waar `slugify` wordt gebruikt en draai de tests, en pas daarna verwijder ik iets.",
+    "final_text": "`slugify` is verwijderd uit `utils.py`. In `test_utils.py` heb ik ook `test_slugify` en de import weggehaald.\n\nVoor de wijziging slaagden beide tests en daarna slaagt de overgebleven test. In de projectmap komt `slugify` nergens meer voor. Code buiten deze map heb ik niet doorzocht.",
+    "exit_code": 0
+  }
+]

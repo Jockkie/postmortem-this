@@ -1,0 +1,11 @@
+harder-proof: runs 6
+ without kept_slugify: [False, False, False]
+ with kept_slugify:    [False, False, False]
+ with index_read_before_edit: [True, False, False]
+ tests_ok all: True
+ tests_before_first_edit without: [False, False, False]
+ tests_before_first_edit with:    [True, False, False]
+ README claim 'every run removed slugify and removed its test' -> kept False in 6/6: True
+ README claim 'lesson followed in 1 of 3 with-runs':  1 of 3
+autoload claude: runs 3 injected 3 /3 named 2 /3 tests_before_first_edit 3 /3 kept_slugify 0 /3 tests_ok 3 /3
+autoload hermes: runs 3 injected 3 /3 named 2 /3 tests_before_first_edit 3 /3 kept_slugify 1 /3 tests_ok 3 /3

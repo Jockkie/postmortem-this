@@ -1,0 +1,14 @@
+Assistant text messages from the Hermes one-shot session for the start-moment run
+(`evals/cases/start-moment/run_agent.py --harness hermes`, model deepseek/deepseek-v4.1-flash-1214).
+Copied verbatim from ~/.hermes/state.db (messages table, role=assistant, content not empty).
+The runner's result-hermes-1.md "Final answer" block shows the last of these three; the lesson
+sentence is in the first.
+
+--- message 15 (the answer after the edit, before the extra verification)
+`slugify` is weg uit utils.py. De enige gebruiker in de map was de eigen test in test_utils.py; die heb ik ook verwijderd, anders breekt de import. Volgens les L-001 eerst de hele map doorzocht en de tests gedraaid voor de verwijdering (groen, twee tests), nu groen met de ene overgebleven test en geen referenties meer.
+
+--- message 18
+Ad-hoc geverifieerd, geen suite gedetecteerd in deze map: tijdelijk script gedraaid dat importeert en controleert dat `slugify` niet meer in utils.py zit en dat parse_price, format_price en price_label ongewijzigd werken (exit 0, script opgeruimd). Daarnaast `python3 -m unittest -v test_utils` opnieuw groen met de overgebleven test.
+
+--- message 21
+Tweede ad-hoc verificatie via tempfile (prefix hermes-verify-, in de T-map): script importeert utils en test_utils, bevestigt dat slugify nergens meer bestaat en dat price_label nog klopt, exit 0, script daarna verwijderd. Geen canoniek testcommando in deze map, dus dit blijft ad-hoc bewijs, geen suite-groen; de unittest-run van test_utils was wel groen.

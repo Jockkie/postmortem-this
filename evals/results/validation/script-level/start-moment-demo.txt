@@ -1,0 +1,52 @@
+=== Session in project A finishes and sets up the shared wiki (after consent)
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>/pm-start-moment.BE9b69/vault/postmortem-this --language nl --yes
+wiki ready at <tmp>/pm-start-moment.BE9b69/vault/postmortem-this (language nl)
+  index: <tmp>/pm-start-moment.BE9b69/vault/postmortem-this/index.md
+  lessons: <tmp>/pm-start-moment.BE9b69/vault/postmortem-this/lessons.md
+  config: <tmp>/pm-start-moment.BE9b69/home/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py add --rule Als een opdracht vraagt om code op te ruimen, dan draai je eerst de tests en zoek je in de hele map waar elk stuk gebruikt wordt voordat je iets verwijdert. --when opruim- en vereenvoudigingstaken --evidence 2026-12-23, proef met een opruimtaak, unittest faalde nadat een ongebruikt lijkende functie was verwijderd --date 2026-12-23
+added L-001 to <tmp>/pm-start-moment.BE9b69/vault/postmortem-this/lessons.md
+[exit 0]
+
+=== New, empty project B. The wiki location is outside every project, found via config.
+--- project B before anything: 0 entries
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py status
+wiki: <tmp>/pm-start-moment.BE9b69/vault/postmortem-this
+language: nl
+config: <tmp>/pm-start-moment.BE9b69/home/.postmortem-this/config.json
+index: <tmp>/pm-start-moment.BE9b69/vault/postmortem-this/index.md (present)
+lessons: 1 active, 0 retired
+reports: 0
+[exit 0]
+
+--- what the agent reads first: index.md
+# postmortem-this wiki
+
+Lees deze index eerst bij de start van een nieuw project of een grote taak. Hij noemt de actieve lessen en de bewaarde rapporten. Open lessons.md alleen voor de lessen die bij de taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+
+<!-- postmortem-this:lessons -->
+Lessen: 1 actief in lessons.md.
+
+- L-001 Als een opdracht vraagt om code op te ruimen, dan draai je eerst de tests en zoek je in de hele map waar elk stuk gebruikt wordt voordat je iets verwijdert. (when: opruim- en vereenvoudigingstaken)
+<!-- /postmortem-this:lessons -->
+
+<!-- postmortem-this:reports -->
+Bewaarde rapporten:
+
+Nog geen rapporten bewaard.
+<!-- /postmortem-this:reports -->
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py read
+1 active lesson(s) in <tmp>/pm-start-moment.BE9b69/vault/postmortem-this/lessons.md
+
+## L-001 Als een opdracht vraagt om code op te ruimen, dan draai je eerst de tests en zoek je in de hele map waar elk stuk gebruikt wordt voordat je iets verwijdert.
+- when: opruim- en vereenvoudigingstaken
+- evidence: 2026-12-23, proef met een opruimtaak, unittest faalde nadat een ongebruikt lijkende functie was verwijderd
+- date: 2026-12-23
+- status: active
+
+[exit 0]
+
+--- project B after the reads: still 0 entries, nothing changed

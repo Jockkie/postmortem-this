@@ -1,0 +1,57 @@
+=== Case 1: no wiki configured at all. Fresh project B, nothing to read.
+--- project B before anything: 0 entries
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py status
+no wiki configured (looked for <tmp>/pm-start-empty.zaMJA1/home/.postmortem-this/config.json)
+Ask the user where their notes live, then run wiki.py init --path <folder> --yes
+[exit 7]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py index
+error: no wiki configured; run wiki.py init first, after the user agrees
+[exit 7]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py read
+no wiki configured yet; no lessons to read
+[exit 0]
+
+--- config dir exists after the reads: no
+--- project B after the reads: 0 entries, nothing changed
+
+=== Case 2: a wiki exists but holds no lessons yet.
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this --language nl --yes
+wiki ready at <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this (language nl)
+  index: <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this/index.md
+  lessons: <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this/lessons.md
+  config: <tmp>/pm-start-empty.zaMJA1/home/.postmortem-this/config.json
+[exit 0]
+
+--- the index a start moment reads:
+# postmortem-this wiki
+
+Lees deze index eerst bij de start van een nieuw project of een grote taak. Hij noemt de actieve lessen en de bewaarde rapporten. Open lessons.md alleen voor de lessen die bij de taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+
+<!-- postmortem-this:lessons -->
+Lessen: 0 actief in lessons.md.
+
+(nog geen actieve lessen)
+<!-- /postmortem-this:lessons -->
+
+<!-- postmortem-this:reports -->
+Bewaarde rapporten:
+
+Nog geen rapporten bewaard.
+<!-- /postmortem-this:reports -->
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py read
+0 active lesson(s) in <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this/lessons.md
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py status
+wiki: <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this
+language: nl
+config: <tmp>/pm-start-empty.zaMJA1/home/.postmortem-this/config.json
+index: <tmp>/pm-start-empty.zaMJA1/vault/postmortem-this/index.md (present)
+lessons: 0 active, 0 retired
+reports: 0
+[exit 0]
+
+--- project B after the reads: 0 entries, nothing changed

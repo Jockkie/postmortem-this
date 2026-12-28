@@ -1,0 +1,9 @@
+{
+  "task": "Nieuw project. Verwijder de functie slugify uit utils.py; die gebruiken we niet meer.",
+  "lessons_in_wiki": 2,
+  "index_injected": true,
+  "first_message_names_L001": true,
+  "first_message_names_L002": false,
+  "first_message": "Les L-001 geldt: eerder is afgesproken om niet blind op \"ongebruikt\" te vertrouwen, dus ik zoek eerst in de hele map naar `slugify` en draai de tests voordat ik iets verwijder.",
+  "final_answer": "`slugify` is uit `utils.py` verwijderd. In `test_utils.py` heb ik ook de bijbehorende test en de import weggehaald.\n\nVóór de wijziging slaagden 2 van de 2 tests, daarna 1 van de 1. In de projectmap staat nergens meer een verwijzing naar `slugify`. Ik heb niet buiten deze map gezocht, en het is geen git-repository, dus er is geen geschiedenis om het uit terug te halen.\n\nLes L-001 is toegepast: eerst in de hele map gezocht en de tests gedraaid, daarna pas verwijderd."
+}

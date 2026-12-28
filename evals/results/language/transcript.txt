@@ -1,0 +1,64 @@
+=== Dutch: a complete Dutch report passes check_report.py
+$ python3 $REPO/skills/postmortem-this/scripts/check_report.py <tmp>/pm-language.CRu1UW/nl-report.md
+ok: 6 parts, 383 words, 2 rule(s), language nl, no secrets detected
+[exit 0]
+
+--- the same report with one English heading is refused
+$ python3 $REPO/skills/postmortem-this/scripts/check_report.py <tmp>/pm-language.CRu1UW/nl-mixed.md
+<tmp>/pm-language.CRu1UW/nl-mixed.md: 1 problem(s)
+- part 3 has heading 'What worked', expected 'Wat werkte' for a nl report
+[exit 1]
+
+=== Dutch: Dutch rules go into a Dutch wiki
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>/pm-language.CRu1UW/wiki-nl --language nl --yes
+wiki ready at <tmp>/pm-language.CRu1UW/wiki-nl (language nl)
+  index: <tmp>/pm-language.CRu1UW/wiki-nl/index.md
+  lessons: <tmp>/pm-language.CRu1UW/wiki-nl/lessons.md
+  config: <tmp>/pm-language.CRu1UW/home/.postmortem-this/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py add --rule Als een taak begint met falende tests, dan draai je eerst de tests en lees je de foutmelding voordat je code wijzigt. --when elke taak die begint met een falende test of een gemelde bug --evidence 2026-12-23, Nederlandse proef, unittest toonde AssertionError voor de eerste wijziging --date 2026-12-23
+added L-001 to <tmp>/pm-language.CRu1UW/wiki-nl/lessons.md
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py read
+1 active lesson(s) in <tmp>/pm-language.CRu1UW/wiki-nl/lessons.md
+
+## L-001 Als een taak begint met falende tests, dan draai je eerst de tests en lees je de foutmelding voordat je code wijzigt.
+- when: elke taak die begint met een falende test of een gemelde bug
+- evidence: 2026-12-23, Nederlandse proef, unittest toonde AssertionError voor de eerste wijziging
+- date: 2026-12-23
+- status: active
+
+[exit 0]
+
+--- header and index are Dutch
+Geschreven door postmortem-this uit afgeronde sessies. Lees dit bestand voordat je werk plant van de soort die een regel noemt, en pas de regels toe die passen. Elke regel is een kop; de velden zeggen wanneer hij geldt, waar hij vandaan komt en wanneer hij is geschreven. Veldnamen zijn vaste sleutels zodat elk harnas het bestand kan lezen; de regeltekst staat in de taal van het gesprek waarin hij is verdiend. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+6:Lessen: 1 actief in lessons.md.
+=== A third language: French report and French rule
+$ python3 $REPO/skills/postmortem-this/scripts/check_report.py <tmp>/pm-language.CRu1UW/fr-report.md
+ok: 6 parts, 155 words, 1 rule(s), language fr, no secrets detected
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/wiki.py init --path <tmp>/pm-language.CRu1UW/wiki-fr --language fr --yes
+wiki ready at <tmp>/pm-language.CRu1UW/wiki-fr (language fr)
+  index: <tmp>/pm-language.CRu1UW/wiki-fr/index.md
+  lessons: <tmp>/pm-language.CRu1UW/wiki-fr/lessons.md
+  config: <tmp>/pm-language.CRu1UW/home/.postmortem-this-fr/config.json
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py add --rule Si un test échoue, alors lance-le et lis la sortie de l'erreur avant de modifier le code qu'il couvre. --when toute tâche qui commence par un test en échec --evidence 2026-12-24, épreuve française, unittest a affiché AssertionError --date 2026-12-24
+added L-001 to <tmp>/pm-language.CRu1UW/wiki-fr/lessons.md
+[exit 0]
+
+$ python3 $REPO/skills/postmortem-this/scripts/lessons.py read
+1 active lesson(s) in <tmp>/pm-language.CRu1UW/wiki-fr/lessons.md
+
+## L-001 Si un test échoue, alors lance-le et lis la sortie de l'erreur avant de modifier le code qu'il couvre.
+- when: toute tâche qui commence par un test en échec
+- evidence: 2026-12-24, épreuve française, unittest a affiché AssertionError
+- date: 2026-12-24
+- status: active
+
+[exit 0]
+

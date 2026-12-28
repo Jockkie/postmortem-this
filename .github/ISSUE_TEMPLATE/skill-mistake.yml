@@ -1,0 +1,30 @@
+name: Skill mistake
+description: The skill did something wrong, or missed something it should do.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What the skill did, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: session
+    attributes:
+      label: The report and the session
+      description: Paste the report and the parts of the session that matter. Remove secrets, tokens and personal data first.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed secrets, tokens, email addresses, phone numbers and customer data.
+          required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and version
+      placeholder: "e.g. Claude Code 2.x, Hermes Agent, ChatGPT Business"

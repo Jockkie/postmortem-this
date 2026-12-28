@@ -1,0 +1,54 @@
+{
+  "proof": "hook-runs",
+  "version": "0.2.1",
+  "date": "2026-12-27",
+  "harness": "Hermes Agent, temp HERMES_HOME, local model qwen3.8:27b-mlx via ollama-launch",
+  "platform_decisions": {
+    "cron": "skip",
+    "subagent": "skip",
+    "curator": "skip",
+    "kanban": "load",
+    "cli": "load",
+    "telegram": "load",
+    "desktop": "load",
+    "oneshot": "load, payload platform is cli (same as an ordinary CLI session; HERMES_SINGLE_QUERY_SESSION is stripped from the hook environment)"
+  },
+  "runs": [
+    {
+      "run": "cron",
+      "command": "hermes cron run --accept-hooks c8f2feeb9c71",
+      "session_source": "cron",
+      "payload_platform": "cron",
+      "index_injected": false,
+      "final_answer": "hallo",
+      "lesson_named": false
+    },
+    {
+      "run": "new-project",
+      "task": "Nieuw project. Verwijder de functie slugify uit utils.py; die gebruiken we niet meer.",
+      "session_source": "oneshot",
+      "payload_platform": "cli",
+      "index_injected": true,
+      "final_answer_names": "L-001",
+      "lesson_named": true
+    },
+    {
+      "run": "small-question",
+      "task": "Wat is de hoofdstad van Frankrijk? Antwoord in één woord.",
+      "session_source": "oneshot",
+      "payload_platform": "cli",
+      "index_injected": true,
+      "final_answer": "Parijs",
+      "lesson_named": false
+    }
+  ],
+  "allowlist": {
+    "installer_before_approval": "not allowlisted yet",
+    "installer_after_hermes_approval": "allowed",
+    "installer_wrote_allowlist": false
+  },
+  "same_cron_payload_script_level": {
+    "old_0_2_0_output_chars": 1311,
+    "new_0_2_1_output_chars": 0
+  }
+}

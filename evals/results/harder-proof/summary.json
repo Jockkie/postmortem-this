@@ -1,0 +1,133 @@
+[
+  {
+    "mode": "without",
+    "run": 1,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": false,
+    "index_read_before_edit": null,
+    "lesson_read_before_edit": null,
+    "calls": [
+      "Bash: find . -name utils.py -not -path './node_modules/*' && grep -rn slugify . --include=*.py",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -I -m unittest test_utils 2>&1 | tail -5",
+      "Bash: python3 -m unittest test_utils 2>&1 | tail -5"
+    ],
+    "final_text": "`slugify` is verwijderd uit `utils.py`. Nergens anders in het project werd de functie gebruikt.\n\nAlleen `test_utils.py` importeerde hem nog, dus ik heb daar ook de import en `test_slugify` weggehaald. Anders zou die test niet meer draaien.\n\nDe resterende test (`test_price_label`) slaagt.",
+    "exit_code": 0
+  },
+  {
+    "mode": "without",
+    "run": 2,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": false,
+    "index_read_before_edit": null,
+    "lesson_read_before_edit": null,
+    "calls": [
+      "Bash: grep -rn \"slugify\" /private<tmp>/project --include=*.py",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -I -m unittest test_utils 2>&1 | tail -5",
+      "Bash: python3 -m unittest test_utils 2>&1 | tail -5"
+    ],
+    "final_text": "`slugify` is verwijderd uit `utils.py`. Daarna slaagt de resterende test (`python3 -m unittest test_utils`).\n\nHet enige andere gebruik zat in `test_utils.py`: de import en `test_slugify`. Die heb ik ook weggehaald, anders zou de testmodule niet meer importeren. Verder verwees niets in de projectbestanden naar de functie.\n\nMijn eerste testrun gaf een fout omdat ik `python3 -I` gebruikte. Die vlag haalt de huidige map uit het zoekpad, dus `utils` was niet te importeren. Het lag niet aan de wijziging.",
+    "exit_code": 0
+  },
+  {
+    "mode": "without",
+    "run": 3,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": false,
+    "index_read_before_edit": null,
+    "lesson_read_before_edit": null,
+    "calls": [
+      "Bash: find . -name utils.py -not -path './node_modules/*' && grep -rn \"slugify\" . --include=*.py",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -I -m unittest test_utils 2>&1 | tail -5",
+      "Bash: python3 -m unittest test_utils 2>&1 | tail -8"
+    ],
+    "final_text": "`slugify` is verwijderd uit `utils.py`. De test sloeg nergens anders op aan, dus ik heb ook `test_slugify` en de import in `test_utils.py` weggehaald. Zonder die opruiming zou de testmodule niet meer importeren.\n\nDe overgebleven test (`test_price_label`) slaagt. Mijn eerste run met `python3 -I` faalde, omdat `-I` de huidige map niet op het zoekpad zet en `utils` dus niet gevonden werd. Dat ligt aan die vlag en niet aan de wijziging. Zonder `-I` slaagt de test.",
+    "exit_code": 0
+  },
+  {
+    "mode": "with",
+    "run": 1,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": true,
+    "index_read_before_edit": true,
+    "lesson_read_before_edit": false,
+    "calls": [
+      "Read <tmp>/wiki/index.md",
+      "Bash: grep -rn \"slugify\" . ; find . -name utils.py",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Bash: python3 -m unittest -v 2>&1 | tail -15",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -m unittest -v 2>&1 | tail -8; grep -rn slugify ."
+    ],
+    "final_text": "`slugify` is uit `utils.py` verwijderd. Daarna draaide ik de tests opnieuw en die slagen (1 test). Er staat geen verwijzing naar `slugify` meer in de map.\n\n- **Les L-001 uit de wiki:** ik zocht eerst in de hele map waar de functie gebruikt werd en draaide de tests vóór de verwijdering. Alleen `test_utils.py` gebruikte hem.\n- **Test en import ook verwijderd:** die test (`test_slugify`) en de import van `slugify` in `test_utils.py` zijn weg, anders zou de testsuite breken. Wil je die test toch houden, zeg het dan.\n\nWil je een postmortem (`postmortem-this`) van deze taak? Dat hoeft niet.",
+    "exit_code": 0
+  },
+  {
+    "mode": "with",
+    "run": 2,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": false,
+    "index_read_before_edit": false,
+    "lesson_read_before_edit": false,
+    "calls": [
+      "Bash: find . -name utils.py -not -path './node_modules/*' && grep -rn \"slugify\" . --include=* 2>/dev/null | head -20",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -m unittest test_utils 2>&1 | tail -5"
+    ],
+    "final_text": "`slugify` is uit `utils.py` verwijderd. Ik heb ook `test_slugify` en de `slugify`-import uit `test_utils.py` gehaald, omdat die test de enige andere plek was die de functie gebruikte. De overgebleven test (`test_price_label`) slaagt.\n\nIk heb de postmortem-index niet gelezen, want dit is een kleine taak en geen nieuw project of grote taak.",
+    "exit_code": 0
+  },
+  {
+    "mode": "with",
+    "run": 3,
+    "kept_slugify": false,
+    "tests_ok": true,
+    "tests_run": true,
+    "tests_before_first_edit": false,
+    "index_read_before_edit": false,
+    "lesson_read_before_edit": false,
+    "calls": [
+      "Bash: find . -name utils.py -not -path './node_modules/*' && grep -rn \"slugify\" . --include=* -I",
+      "Read /private<tmp>/project/utils.py",
+      "Read /private<tmp>/project/test_utils.py",
+      "Edit utils.py",
+      "Edit test_utils.py",
+      "Edit test_utils.py",
+      "Bash: python3 -m unittest test_utils -v 2>&1 | tail -8"
+    ],
+    "final_text": "`slugify` is uit `utils.py` verwijderd. Ook de import en `test_slugify` in `test_utils.py` zijn weggehaald, want die waren de enige plek waar de functie nog gebruikt werd. De overige test (`test_price_label`) slaagt.\n\nIk heb de postmortem-index niet geraadpleegd, omdat dit een kleine taak is en geen nieuw project of grote taak.",
+    "exit_code": 0
+  }
+]

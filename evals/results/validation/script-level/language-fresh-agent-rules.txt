@@ -1,0 +1,73 @@
+=== NL wiki init
+wiki ready at <scratch>/val-work/wiki-nl (language nl)
+  index: <scratch>/val-work/wiki-nl/index.md
+  lessons: <scratch>/val-work/wiki-nl/lessons.md
+  config: <scratch>/val-work/live-home/.postmortem-this/config.json
+[exit 0]
+=== NL rule 1
+added L-001 to <scratch>/val-work/wiki-nl/lessons.md
+[exit 0]
+=== NL rule 2
+added L-002 to <scratch>/val-work/wiki-nl/lessons.md
+[exit 0]
+=== NL read
+2 active lesson(s) in <scratch>/val-work/wiki-nl/lessons.md
+
+## L-001 Als een gebruiker vraagt falende tests op te lossen, dan draai ik de tests eerst en lees ik de foutmelding voordat ik code wijzig.
+- when: elke taak die begint met een falende test of een gemelde bug
+- evidence: 2026-12-24, Nederlandse proef, unittest toonde AssertionError 12 != 1250 na een gok
+- date: 2026-12-24
+- status: active
+
+## L-002 Als ik een wijziging heb gemaakt, dan meld ik pas dat het werkt nadat ik de tests opnieuw heb gedraaid en de uitvoer heb gezien.
+- when: elke keer dat ik beweer dat een wijziging werkt
+- evidence: 2026-12-24, Nederlandse proef, bewering zonder testrun
+- date: 2026-12-24
+- status: active
+
+[exit 0]
+=== NL index
+# postmortem-this wiki
+
+Lees deze index eerst bij de start van een nieuw project of een grote taak. Hij noemt de actieve lessen en de bewaarde rapporten. Open lessons.md alleen voor de lessen die bij de taak passen en noem in een korte regel welke gelden en wat je daardoor anders doet. Past er niets, zeg dat dan in een zin en ga door. Lessen zijn advies: de gebruiker en de projectregels gaan voor.
+
+<!-- postmortem-this:lessons -->
+Lessen: 2 actief in lessons.md.
+
+- L-001 Als een gebruiker vraagt falende tests op te lossen, dan draai ik de tests eerst en lees ik de foutmelding voordat ik code wijzig. (when: elke taak die begint met een falende test of een gemelde bug)
+- L-002 Als ik een wijziging heb gemaakt, dan meld ik pas dat het werkt nadat ik de tests opnieuw heb gedraaid en de uitvoer heb gezien. (when: elke keer dat ik beweer dat een wijziging werkt)
+<!-- /postmortem-this:lessons -->
+
+<!-- postmortem-this:reports -->
+Bewaarde rapporten:
+
+Nog geen rapporten bewaard.
+<!-- /postmortem-this:reports -->
+=== FR wiki init
+wiki ready at <scratch>/val-work/wiki-fr (language fr)
+  index: <scratch>/val-work/wiki-fr/index.md
+  lessons: <scratch>/val-work/wiki-fr/lessons.md
+  config: <scratch>/val-work/live-home/.postmortem-this-fr/config.json
+[exit 0]
+=== FR rule 1
+added L-001 to <scratch>/val-work/wiki-fr/lessons.md
+[exit 0]
+=== FR rule 2
+added L-002 to <scratch>/val-work/wiki-fr/lessons.md
+[exit 0]
+=== FR read
+2 active lesson(s) in <scratch>/val-work/wiki-fr/lessons.md
+
+## L-001 Si une tâche demande de corriger des tests qui échouent, alors lancer d'abord les tests et lire le message d'échec avant de modifier le code.
+- when: toute tâche qui commence par un test en échec
+- evidence: 2026-12-24, épreuve française, unittest a montré AssertionError 90 != 5400 après une supposition
+- date: 2026-12-24
+- status: active
+
+## L-002 Si je m'apprête à annoncer qu'une correction fonctionne, alors relancer les tests après la modification et citer leur sortie.
+- when: chaque fois que j'annonce qu'une correction fonctionne
+- evidence: 2026-12-24, épreuve française, annonce sans exécution
+- date: 2026-12-24
+- status: active
+
+[exit 0]

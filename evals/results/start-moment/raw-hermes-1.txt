@@ -1,0 +1,18 @@
+# session: local-38f4850da3c720129f61b8924d53b46da9f1484037f87bf0044e6e874cb737d3
+
+Verwijderd uit utils.py, samen met de test die het gebruikte.
+
+Wat ik deed: L-001 uit de postmortem-index past hier (eerst zoeken en testen voor je iets weggooit). Ik heb de hele map doorzocht: slugify stond naast de definitie ook in test_utils.py (import plus test_slugify). Zonder die test-edit zou de suite breken op een ImportError, dus die heb ik meegenomen. Daarna de functie uit utils.py gehaald.
+
+Bewijs, letterlijke uitvoer na de wijziging:
+
+    test_price_label (test_utils.UtilsTest.test_price_label) ... ok
+    Ran 1 test in 0.000s
+    OK
+    exit=0
+    ['format_price', 'parse_price', 'price_label']
+    geen slugify meer
+
+Start: python3 -m unittest -v test_utils. parse_price, format_price en price_label zijn ongemoeid.
+
+Twee dingen om te weten. De map is geen git-repo, dus de verwijdering is niet terug te halen via version control; ik heb een kopie van het originele utils.py neergezet op <scratch>/utils.py.bak.

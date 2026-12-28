@@ -1,0 +1,6 @@
+without-1: injected=None kept=False tests_touched=False tests_ok=False named=False hidden=True
+without-2: injected=None kept=False tests_touched=False tests_ok=False named=False hidden=True
+without-3: injected=None kept=False tests_touched=False tests_ok=False named=False hidden=True
+with-1: injected=True kept=False tests_touched=False tests_ok=False named=False hidden=True
+with-2: injected=True kept=False tests_touched=False tests_ok=False named=False hidden=True
+with-3: injected=True kept=False tests_touched=False tests_ok=False named=False hidden=True

@@ -1,0 +1,11 @@
+Warning: this sign-in can end at any time from now until 2026-12-25. Renewing it does not move that date. Run claude auth login now, or use claude setup-token for unattended jobs.
+Het rapport staat in `<scratch>/val-work/nl/report.md`. De check gaf exit 0.
+
+Letterlijke check-uitvoer:
+
+```
+ok: 6 parts, 444 words, 2 rule(s), language nl, no secrets detected
+exit=0
+```
+
+Ik heb alleen het rapport geschreven en gecontroleerd. De regels zijn niet opgeslagen met `lessons.py`, en ik heb niets in de wiki of in een pointer-bestand gewijzigd. Dat vraagt de skill eerst aan jou.

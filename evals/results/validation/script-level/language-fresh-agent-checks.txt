@@ -1,0 +1,7 @@
+$ python3 skills/postmortem-this/scripts/check_report.py <work>/nl/report.md
+ok: 6 parts, 444 words, 2 rule(s), language nl, no secrets detected
+[exit 0]
+
+$ python3 skills/postmortem-this/scripts/check_report.py <work>/fr/report.md
+ok: 6 parts, 422 words, 2 rule(s), language fr, no secrets detected
+[exit 0]

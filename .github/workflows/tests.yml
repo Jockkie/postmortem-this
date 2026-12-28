@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML for the skill frontmatter check
+        run: python -m pip install --quiet pyyaml
+      - name: Validate JSON files
+        run: |
+          find . -name "*.json" -not -path "./.git/*" -not -path "./evals/cases/*" -print0 | xargs -0 -n1 python -m json.tool > /dev/null
+      - name: Check the upload zip is up to date
+        run: python tools/build_zip.py --check
+      - name: Check the skill
+        run: python tests/check_skills.py
+      - name: Compile every Python file
+        run: python -m compileall -q skills tests tools evals
+      - name: Check the shell demo scripts
+        run: for f in evals/cases/*/demo.sh; do bash -n "$f"; done
+      - name: Run tests
+        run: python -m unittest discover -s tests -v

@@ -1,0 +1,9 @@
+Warning: this sign-in can end at any time from now until 2026-12-25. Renewing it does not move that date. Run claude auth login now, or use claude setup-token for unattended jobs.
+Le rapport est écrit dans `<scratch>/val-work/fr/report.md`. La vérification passe dès le premier essai. Je n'ai pas sauvegardé les règles dans le wiki et je n'ai installé aucun pointeur. Ces étapes demandent l'accord de l'utilisateur.
+
+Sortie littérale de la vérification :
+
+```
+ok: 6 parts, 422 words, 2 rule(s), language fr, no secrets detected
+exit=0
+```
